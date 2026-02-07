@@ -21,7 +21,7 @@ JWT_SECRET = "secret"  # Intentionally weak secret
 
 UPLOAD_FOLDER = Path(__file__).parent / 'uploads'
 UPLOAD_FOLDER.mkdir(exist_ok=True)
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+flask_app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 # Database setup
 DB_PATH = Path(__file__).parent / 'vulnerable.db'
@@ -85,7 +85,7 @@ def generate_reset_token(user_id):
     token = hashlib.md5(f"{user_id}{timestamp}".encode()).hexdigest()
     return token
 
-@app.route('/api/register', methods=['POST'])
+@flask_app.route('/api/register', methods=['POST'])
 def register():
     data = request.json
     username = data.get('username')
@@ -116,7 +116,7 @@ def register():
     except sqlite3.IntegrityError:
         return jsonify({'error': 'Username or email already exists'}), 400
 
-@app.route('/api/login', methods=['POST'])
+@flask_app.route('/api/login', methods=['POST'])
 def login():
     data = request.json
     username = data.get('username')
@@ -157,7 +157,7 @@ def login():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@app.route('/api/profile/<int:user_id>', methods=['GET'])
+@flask_app.route('/api/profile/<int:user_id>', methods=['GET'])
 def get_profile(user_id):
     # VULNERABILITY: IDOR - No authorization check!
     # Anyone can access any user's profile by changing the ID
@@ -172,7 +172,7 @@ def get_profile(user_id):
     else:
         return jsonify({'error': 'User not found'}), 404
 
-@app.route('/api/profile/<int:user_id>', methods=['PUT'])
+@flask_app.route('/api/profile/<int:user_id>', methods=['PUT'])
 def update_profile(user_id):
     # VULNERABILITY: IDOR - No authorization check!
     data = request.json
@@ -186,7 +186,7 @@ def update_profile(user_id):
     
     return jsonify({'message': 'Profile updated'})
 
-@app.route('/api/comments', methods=['GET'])
+@flask_app.route('/api/comments', methods=['GET'])
 def get_comments():
     conn = get_db()
     cursor = conn.cursor()
@@ -201,7 +201,7 @@ def get_comments():
     
     return jsonify(comments)
 
-@app.route('/api/comments', methods=['POST'])
+@flask_app.route('/api/comments', methods=['POST'])
 def add_comment():
     data = request.json
     user_id = data.get('user_id')
@@ -227,7 +227,7 @@ def add_comment():
         'comment_id': comment_id
     }), 201
 
-@app.route('/api/search', methods=['GET'])
+@flask_app.route('/api/search', methods=['GET'])
 def search_users():
     query = request.args.get('q', '')
     
@@ -246,7 +246,7 @@ def search_users():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@app.route('/api/upload', methods=['POST'])
+@flask_app.route('/api/upload', methods=['POST'])
 def upload_file():
     # VULNERABILITY: No file type validation!
     # Can upload any file type including executable scripts
@@ -261,7 +261,7 @@ def upload_file():
     
     # Intentionally NOT validating file type or extension
     filename = file.filename  # Not even using secure_filename!
-    filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    filepath = os.path.join(flask_app.config['UPLOAD_FOLDER'], filename)
     file.save(filepath)
     
     # Update user avatar
@@ -276,12 +276,12 @@ def upload_file():
         'filename': filename
     })
 
-@app.route('/api/uploads/<filename>', methods=['GET'])
+@flask_app.route('/api/uploads/<filename>', methods=['GET'])
 def get_upload(filename):
     # VULNERABILITY: Path traversal possible!
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+    return send_from_directory(flask_app.config['UPLOAD_FOLDER'], filename)
 
-@app.route('/api/reset-password', methods=['POST'])
+@flask_app.route('/api/reset-password', methods=['POST'])
 def request_reset():
     data = request.json
     email = data.get('email')
@@ -311,7 +311,7 @@ def request_reset():
         conn.close()
         return jsonify({'error': 'User not found'}), 404
 
-@app.route('/api/verify-token', methods=['POST'])
+@flask_app.route('/api/verify-token', methods=['POST'])
 def verify_token():
     # VULNERABILITY: JWT verification can be bypassed
     data = request.json
