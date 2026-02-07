@@ -327,19 +327,24 @@ def verify_token():
     except:
         return jsonify({'valid': False}), 401
 
+# Initialize database on startup
+init_db()
+print("\n" + "="*60)
+print("VULNERABLE WEB APPLICATION - EDUCATIONAL PURPOSES ONLY")
+print("="*60)
+print("\nThis application contains intentional vulnerabilities:")
+print("  ⚠️  SQL Injection in login and search")
+print("  ⚠️  XSS in comments (no sanitization)")
+print("  ⚠️  IDOR in profile access")
+print("  ⚠️  MD5 passwords without salt")
+print("  ⚠️  Predictable reset tokens")
+print("  ⚠️  Weak JWT secret ('secret')")
+print("  ⚠️  No file upload validation")
+print("\n" + "="*60 + "\n")
+
+# Create ASGI compatible app for uvicorn
+from asgiref.wsgi import WsgiToAsgi
+asgi_app = WsgiToAsgi(app)
+
 if __name__ == '__main__':
-    init_db()
-    print("\n" + "="*60)
-    print("VULNERABLE WEB APPLICATION - EDUCATIONAL PURPOSES ONLY")
-    print("="*60)
-    print("\nThis application contains intentional vulnerabilities:")
-    print("  ⚠️  SQL Injection in login and search")
-    print("  ⚠️  XSS in comments (no sanitization)")
-    print("  ⚠️  IDOR in profile access")
-    print("  ⚠️  MD5 passwords without salt")
-    print("  ⚠️  Predictable reset tokens")
-    print("  ⚠️  Weak JWT secret ('secret')")
-    print("  ⚠️  No file upload validation")
-    print("\n" + "="*60 + "\n")
-    
     app.run(host='0.0.0.0', port=8001, debug=True)
