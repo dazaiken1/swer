@@ -13,8 +13,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from werkzeug.utils import secure_filename
 
-app = Flask(__name__)
-CORS(app)  # Allow all origins for simplicity
+flask_app = Flask(__name__)
+CORS(flask_app)  # Allow all origins for simplicity
 
 # VULNERABILITY: Weak JWT secret
 JWT_SECRET = "secret"  # Intentionally weak secret
