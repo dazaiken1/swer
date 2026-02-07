@@ -344,7 +344,7 @@ print("\n" + "="*60 + "\n")
 
 # Create ASGI compatible app for uvicorn
 from asgiref.wsgi import WsgiToAsgi
-asgi_app = WsgiToAsgi(app)
+app = WsgiToAsgi(flask_app)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8001, debug=True)
+    flask_app.run(host='0.0.0.0', port=8001, debug=True)
